@@ -9,6 +9,16 @@
 """
 
 
+HTTP_STATUS_TO_CODE = {
+    400: "bad_request",
+    401: "unauthorized",
+    403: "forbidden",
+    404: "not_found",
+    405: "method_not_allowed",
+    409: "conflict",
+    429: "too_many_requests",
+}
+
 class AppError(Exception):
     """所有可预期业务错误的基类。"""
 

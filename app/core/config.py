@@ -11,7 +11,7 @@ from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# parents[2] = fastapi-learning/（本文件在 app/core/config.py）
+# parents[2] = restaurant-api/（本文件在 app/core/config.py）
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 
@@ -31,6 +31,11 @@ class Settings(BaseSettings):
 
     # 默认 SQLite，零依赖即可跑通。换 PostgreSQL 时只改环境变量。
     database_url: str = f"sqlite:///{(BASE_DIR / 'data' / 'dev.db').as_posix()}"
+
+    @property
+    def is_prod(self) -> bool:
+        """环境差异不靠「配置类」表达，靠这个判断 + 环境变量。"""
+        return self.env.lower() in {"prod", "production"}
 
 
 # 全局单例：任何地方 from app.core.config import settings 即可
