@@ -1,12 +1,25 @@
-"""配置：用 pydantic-settings 替代你 Flask 项目里的 DevelopmentConfig / ProductionConfig。
+"""配置：一个 Settings 类 + 按环境叠加的 env 文件。
 
-Flask 的做法：
-    class DevelopmentConfig(Config): ...
+对照你 Flask 里的写法：
 
-FastAPI 的做法：
-    一个 Settings 类，字段来自环境变量 / .env 文件，类型不对启动就报错。
-    好处是「配置错了当场炸」，而不是跑到某个接口里才发现。
+    class BaseConfig:        # 通用
+    class DevelopmentConfig(BaseConfig):   # 覆盖
+    class ProductionConfig(BaseConfig):    # 覆盖
+
+FastAPI 的等价物不是「三个类」，而是「三份环境变量」：
+
+    .env           通用（相当于 BaseConfig）
+    .env.dev       开发覆盖（相当于 DevelopmentConfig）
+    .env.prod      生产覆盖（相当于 ProductionConfig）
+    ENV=prod 决定叠哪一份
+
+读取优先级（从高到低）：
+    1. 进程环境变量（Docker / 云平台 / PowerShell 里 export 的）
+    2. .env.{ENV}   ← 后加载的赢
+    3. .env         ← 先加载的
+    4. 类里的默认值
 """
+import os
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -15,13 +28,25 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 
+def env_files() -> tuple[Path, ...]:
+    """通用 .env，再叠一层 .env.{ENV}。
+
+    注意：ENV 只能来自真实进程环境变量，不能写在 .env 里。
+    写在 .env 里就成了「靠文件内容决定读哪个文件」的鸡生蛋问题——
+    程序读 .env 时已经选好文件了，再改 ENV 不会重新选。
+
+    PowerShell:  $env:ENV="prod"; uvicorn app.main:app
+    bash:        ENV=prod uvicorn app.main:app
+    """
+    env = os.getenv("ENV", "dev").strip().lower()
+    return (BASE_DIR / ".env", BASE_DIR / f".env.{env}")
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=BASE_DIR / ".env",
         env_file_encoding="utf-8",
-        extra="ignore",
-        # 这样 .env 里写 ENV=dev，就会自动映射到 self.env
-        case_sensitive=False,
+        extra="ignore",          # 环境里有多余变量（PATH、VIRTUAL_ENV）不报错
+        case_sensitive=False,    # DATABASE_URL 和 database_url 等价
     )
 
     app_name: str = "FastAPI 学习项目"
@@ -29,14 +54,14 @@ class Settings(BaseSettings):
     debug: bool = True
     api_v1_prefix: str = "/api/v1"
 
-    # 默认 SQLite，零依赖即可跑通。换 PostgreSQL 时只改环境变量。
+    # 默认 SQLite，零依赖即可跑通。换 PostgreSQL 时只改 env 文件。
     database_url: str = f"sqlite:///{(BASE_DIR / 'data' / 'dev.db').as_posix()}"
 
     @property
     def is_prod(self) -> bool:
-        """环境差异不靠「配置类」表达，靠这个判断 + 环境变量。"""
+        """环境差异用这个判断，不要用 if env == 'prod' 散落在各处。"""
         return self.env.lower() in {"prod", "production"}
 
 
 # 全局单例：任何地方 from app.core.config import settings 即可
-settings = Settings()
+settings = Settings(_env_file=env_files())

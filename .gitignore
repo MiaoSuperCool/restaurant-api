@@ -7,8 +7,10 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 
-# 环境变量（.env.example 可以提交，.env 不行）
+# 环境变量（.env.example 可以提交，其余都不行）
 .env
+.env.*
+!.env.example
 
 # 本地数据库
 data/*.db
