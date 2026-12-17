@@ -22,7 +22,7 @@ class StoreService:
         return self.repo.list_all()
 
     def get_store(self, store_id: int) -> Store:
-        store = self.repo.get(store_id)
+        store = self.repo.get_by_id(store_id)
         if store is None:
             raise NotFoundError(f"门店 {store_id} 不存在")
         return store
@@ -32,6 +32,9 @@ class StoreService:
             raise ConflictError("同名门店已存在")
 
         store = Store(**payload.model_dump())
+        # model_dump方法把Pydantic模型转成普通的dict，**是python的字典
+        # 解包语法，把dict的键值对拆成关键字参数，因为SQLAlchemy的声明式模型只
+        # 接受关键字参数
         self.repo.add(store)
         self.db.commit()
         self.db.refresh(store)

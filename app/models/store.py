@@ -13,5 +13,8 @@ class Store(BaseModel):
 
     name: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     address: Mapped[str] = mapped_column(String(255), default="", nullable=False)
+    description: Mapped[str] = mapped_column(String(255), default="", nullable=True)
     phone: Mapped[str] = mapped_column(String(32), default="", nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    business_hours: Mapped[String] = mapped_column(String(64), default="", nullable=False)
+    remark: Mapped[str] = mapped_column(String(255), default="", nullable=True)

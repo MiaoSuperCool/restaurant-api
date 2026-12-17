@@ -20,3 +20,5 @@ data/*.db-journal
 .pytest_cache/
 .coverage
 htmlcov/
+
+.idea/

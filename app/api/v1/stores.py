@@ -16,6 +16,8 @@ router = APIRouter(prefix="/stores", tags=["门店"])
 @router.get("", response_model=ApiResponse[list[StoreOut]], summary="门店列表")
 def list_stores(db: DbSession) -> ApiResponse[list[StoreOut]]:
     stores = StoreService(db).list_stores()
+    # model_validate是Pydantic的"按规则校验并构建实例"方法：给它一个 dict 或一个对象
+    # 它检查字段齐不齐、类型对不对，然后造出一个 StoreOut 实例
     return ok([StoreOut.model_validate(s) for s in stores])
 
 
@@ -33,16 +35,16 @@ def get_store(store_id: int, db: DbSession) -> ApiResponse[StoreOut]:
 )
 def create_store(payload: StoreCreate, db: DbSession) -> ApiResponse[StoreOut]:
     store = StoreService(db).create_store(payload)
-    return ok(StoreOut.model_validate(store), message="创建成功")
+    return ok(StoreOut.model_validate(store), message="门店创建成功")
 
 
 @router.patch("/{store_id}", response_model=ApiResponse[StoreOut], summary="修改门店")
 def update_store(store_id: int, payload: StoreUpdate, db: DbSession) -> ApiResponse[StoreOut]:
     store = StoreService(db).update_store(store_id, payload)
-    return ok(StoreOut.model_validate(store), message="更新成功")
+    return ok(StoreOut.model_validate(store), message="门店更新成功")
 
 
 @router.delete("/{store_id}", response_model=ApiResponse[None], summary="删除门店")
 def delete_store(store_id: int, db: DbSession) -> ApiResponse[None]:
     StoreService(db).delete_store(store_id)
-    return ok(None, message="删除成功")
+    return ok(None, message="门店删除成功")

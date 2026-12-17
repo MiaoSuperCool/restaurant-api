@@ -4,7 +4,6 @@ FastAPI 里没有「应用工厂」的硬性要求，但保留工厂函数是对
 测试要用不同配置建实例，直接模块级 app = FastAPI() 会把自己写死。
 """
 import logging
-from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -16,30 +15,19 @@ from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.errors import AppError, HTTP_STATUS_TO_CODE
 from app.core.response import fail
-from app.db.base import Base
-from app.db.session import engine
 
 logger = logging.getLogger(__name__)
-
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    # 开发期用 create_all 快速起步；阶段 1 的练习是换成 alembic 迁移。
-    Base.metadata.create_all(bind=engine)
-    yield
 
 
 def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.app_name,
         version="0.1.0",
-        lifespan=lifespan,
         # 生产环境关掉文档：不给外部留下接口清单
         docs_url=None if settings.is_prod else "/docs",
         redoc_url=None if settings.is_prod else "/redoc",
     )
 
-    # ---------- 全局异常处理：领域异常 → HTTP ----------
     # 这一步是「service 不认识 fastapi」的前提。
     @app.exception_handler(AppError)
     async def handle_app_error(request: Request, exc: AppError):

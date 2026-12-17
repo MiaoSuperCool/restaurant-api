@@ -16,6 +16,7 @@ class StoreCreate(BaseModel):
     phone: str = Field(default="", max_length=32)
 
 
+
 class StoreUpdate(BaseModel):
     """全字段可选：只传要改的字段（PATCH 语义）。"""
 

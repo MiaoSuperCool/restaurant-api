@@ -16,7 +16,7 @@ class StoreRepository:
     def list_all(self) -> list[Store]:
         return list(self.db.scalars(select(Store).order_by(Store.id)).all())
 
-    def get(self, store_id: int) -> Store | None:
+    def get_by_id(self, store_id: int) -> Store | None:
         return self.db.get(Store, store_id)
 
     def get_by_name(self, name: str) -> Store | None:

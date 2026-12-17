@@ -31,6 +31,9 @@ def _fresh_tables():
 
 @pytest.fixture
 def client():
+    # 这里的override_get_db和session文件里的get_db方法的职责是一样的
+    # 都是建会话，yield，用完close，仔细看它们的结构都是一样的，只不过
+    # 这里的是用于测试环境，那一个用于生产，开关就是那行 dependency_overrides[...]
     def override_get_db():
         db = TestingSessionLocal()
         try:
