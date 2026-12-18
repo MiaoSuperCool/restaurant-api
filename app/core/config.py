@@ -56,6 +56,9 @@ class Settings(BaseSettings):
 
     # 默认 SQLite，零依赖即可跑通。换 PostgreSQL 时只改 env 文件。
     database_url: str = f"sqlite:///{(BASE_DIR / 'data' / 'dev.db').as_posix()}"
+    # 认证
+    secret_key: str = 'dev-only-secret-change-me'
+    token_expire_seconds: int = 7*24*3600
 
     @property
     def is_prod(self) -> bool:

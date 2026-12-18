@@ -9,7 +9,7 @@ from app.db.base import BaseModel
 
 
 class Store(BaseModel):
-    __tablename__ = "stores"
+    __tablename__ = "store"
 
     name: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     address: Mapped[str] = mapped_column(String(255), default="", nullable=False)
